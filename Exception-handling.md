@@ -12,6 +12,14 @@ Rescu provides a declarative way to map HTTP error responses to Java exceptions:
 
 Just add a `catch HttpStatusException` block to your method calls. The `HttpStatusException` will provide you with the HTTP status code and response body, if you need them.
 
+    try {
+        myServiceProxy.callMethod(...);
+    } catch (HttpStatusException e) {
+        log.warn("HTTP error code returned from server: " + e.getHttpStatusCode());
+    } catch (IOException e) {
+        ...
+    }
+
 ## A contrived example
 
 Say your server, on unsuccessful authentication, returns HTTP status code 401 and the following json:
@@ -35,7 +43,15 @@ On a successful call, the json would be differently structured (we're not coveri
 
 This is all you need to do. When the server returns a non-OK (non-2xx) HTTP response code, rescu will parse the response body into a `MyException` object and throw it so you can catch it where you call the `doSomething` method and handle it properly; you can access the `success` and `msg` properties on the exception.
 
-Note that you should still declare `IOException` in the method signature for the same reasons as stated above.
+    try {
+        MyResult result = myServiceProxy.doSomething(...);
+    } catch (MyException e) {
+        log.warn("Error message returned from server: " + e.getMsg());
+    } catch (IOException e) {
+        ...
+    }
+
+Note that you should still declare `IOException` in the method signature (and handle it) for the same reasons as stated above.
 
 ## Real-life examples
 
