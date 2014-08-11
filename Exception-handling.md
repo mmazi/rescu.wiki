@@ -1,0 +1,54 @@
+# Basic exception handling in rescu
+
+As a rule of thumb, you should declare `throws IOException` on all service interface methods*. If you don't, everything will still work, but any I/O exceptions (and any other checked exceptions) that happen will be wrapped in `UndeclaredThrowableException`s, which will make them more difficult and error-prone to handle. Note that since you're communicating with an external server, I/O exception conditions (like no connection, server down etc.) may happen often and it will pay off to put some effort into handling them properly.
+
+\* Unless you're mapping HTTP errors to exceptions - see the following section:
+
+# Mapping HTTP errors to exceptions
+
+Rescu provides a declarative way to map HTTP error responses to Java exceptions: when the REST server returns a response with an non-OK HTTP response code, you can have your proxy client throw an exception. If you use custom exceptions and the server provides a json dictionary in the error response body, rescu can populate the exception's fields with the json data.
+
+## A minimal example
+
+Just add a `catch HttpStatusException` block to your method calls. The `HttpStatusException` will provide you with the HTTP status code and response body, if you need them.
+
+## A contrived example
+
+Say your server, on unsuccessful authentication, returns HTTP status code 401 and the following json:
+
+    {"success":false, "msg":"Incorrect username or password."}
+
+On a successful call, the json would be differently structured (we're not covering this here). Then you might create a custom exception type (unnecessary details omitted):
+
+    public class MyException extends RuntimeException {
+          @JsonProperty("success") private Boolean success;
+          @JsonProperty("msg")     private String msg;
+    
+          public Boolean getSuccess() { return success; }
+          public String getMsg() { return msg; }
+          @Override public String getMessage() { return msg; }
+    }
+
+.. and declare your method like this:
+
+    public MyResult doSomething(...) throws IOException, MyException;
+
+This is all you need to do. When the server returns a non-OK (non-2xx) HTTP response code, rescu will parse the response body into a `MyException` object and throw it so you can catch it where you call the `doSomething` method and handle it properly.
+
+Note that you should still declare `IOException` in the method signature for the same reasons as stated above.
+
+## Real-life examples
+
+For further examples, see [the XChange project](/timmolter/XChange), eg. [the ANXV2 service](https://github.com/timmolter/XChange/blob/develop/xchange-anx/src/main/java/com/xeiam/xchange/anx/v2/ANXV2.java) and [its exception type](https://github.com/timmolter/XChange/blob/develop/xchange-anx/src/main/java/com/xeiam/xchange/anx/v2/dto/ANXException.java).
+
+## Assumptions and limitations
+
+- Your custom exception must be assignable to `RuntimeException`.
+- The server must return a non-2xx HTTP response code to trigger the custom exception functionality. Eg. you can't have rescu decide to throw an exception instead of returning normally based od the contents of the response body.
+- A single Exception type is supported per method (ie. no mapping from error codes to different exception types).
+
+## Details
+
+* What triggers rescu to throw an exception is a non-2xx HTTP response code from the server. You can't have rescu throw exceptions on other conditions, but you can prevent it from throwing exceptions at all by setting `rescu.http.ignoreErrorCodes = true` in `rescu.properties`; this will force rescu to always parse the response body as the method return type, even if the HTTP response code was non-2xx.
+* You don't need to provide a custom exception type. Omitting it may be useful eg. if the server returns no data in the error response body, or if you don't care about this data. In this case you can simply declare your method as `throws HttpStatusIOException` (this will provide you with the HTTP response status code and the HTTP response body), or even `throws IOException` in case you don't even care about the status code and response body.
+* If parsing of the response body into your custom exception fails for any reason, rescu will throw a `HttpStatusIOException` that will enable you to access the HTTP response code and body.
