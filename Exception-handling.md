@@ -33,7 +33,7 @@ On a successful call, the json would be differently structured (we're not coveri
 
     public MyResult doSomething(...) throws IOException, MyException;
 
-This is all you need to do. When the server returns a non-OK (non-2xx) HTTP response code, rescu will parse the response body into a `MyException` object and throw it so you can catch it where you call the `doSomething` method and handle it properly.
+This is all you need to do. When the server returns a non-OK (non-2xx) HTTP response code, rescu will parse the response body into a `MyException` object and throw it so you can catch it where you call the `doSomething` method and handle it properly; you can access the `success` and `msg` properties on the exception.
 
 Note that you should still declare `IOException` in the method signature for the same reasons as stated above.
 
