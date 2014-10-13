@@ -59,11 +59,11 @@ By default, rescu will parse the response body as exception only if HTTP respons
 
 Your method must return a Jackson-annotated custom type. (You can't use this with methods that return arrays or collections.) What you need to do is create constructor with Jackson-annotated parameters for this type that checks if all the data you need is present, and throws an `ExceptionalReturnContentException` if not:
 
-    public class DummyTicker {
+    public class Ticker {
         private Long last;
         private Long volume;
     
-        public DummyTicker(
+        public Ticker(
               @JsonProperty("last") Long last,
               @JsonProperty("volume") Long volume
         ) {
