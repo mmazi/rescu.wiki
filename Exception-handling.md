@@ -4,7 +4,7 @@ As a rule of thumb, you should declare `throws IOException` on all service inter
 
 # Mapping HTTP errors to exceptions
 
-Rescu provides a declarative way to map exceptional responses to Java exceptions: when the REST server returns a response with an non-OK HTTP response code (and under some other conditions), you can have your proxy client throw an exception. If you use custom exception types and the server provides a json dictionary in the error response body, rescu can populate the exception's fields with the json data.
+Rescu provides a declarative way to map exceptional responses to Java exceptions: when the REST server returns a response with an non-OK HTTP response code (and under some other conditions, see below), you can have your proxy client throw an exception. If you use custom exception types and the server provides a json dictionary in the error response body, rescu can populate the exception's fields with the json data.
 
 ## A minimal example
 
