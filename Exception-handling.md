@@ -84,7 +84,7 @@ For further examples, see [the XChange project](/timmolter/XChange), eg. [the AN
 
 ## Assumptions and limitations
 
-- Your custom exception must be assignable to `RuntimeException`.
+- Your custom exception type must be a subclass of `RuntimeException`.
 - A single Exception type is supported per method (ie. no mapping from HTTP error codes to different exception types etc.).
 
 ## Details
