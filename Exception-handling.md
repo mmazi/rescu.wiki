@@ -8,11 +8,11 @@ Rescu provides a declarative way to map exceptional responses to Java exceptions
 
 ## A minimal example
 
-Just add a `catch HttpStatusException` block to your method calls. The `HttpStatusException` will provide you with the HTTP status code and response body, if you need them.
+Just add a `catch HttpStatusIOException` block to your method calls. The `HttpStatusIOException` will provide you with the HTTP status code and response body, if you need them.
 
     try {
         myServiceProxy.callMethod(...);
-    } catch (HttpStatusException e) {
+    } catch (HttpStatusIOException e) {
         log.warn("HTTP error code returned from server: " + e.getHttpStatusCode());
     } catch (IOException e) {
         ...
