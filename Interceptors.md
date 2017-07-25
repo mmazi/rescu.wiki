@@ -21,3 +21,9 @@ class LoggingInterceptor implements Interceptor {
 }
 
 ```
+
+Register your interceptor when you create the proxy:
+
+```java
+MyService proxy = RestProxyFactory.createProxy(MyService.class, "http://api.myservice.com/", null, new HttpCodeExceptionInterceptor());
+```
