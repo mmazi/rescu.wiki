@@ -94,7 +94,7 @@ For further examples, see [the XChange project](/timmolter/XChange), eg. [the AN
 * If parsing of the response body into your custom exception fails for any reason, rescu will throw a `HttpStatusIOException` that will enable you to access the HTTP response code and body. This is another reason it's wise to declare `throws IOException` on all methods.
 * You can extend `HttpStatusExceptionSupport` when creating your custom exception class. This is an easy way to automatically get the HTTP status code in your exception as a property and it will be added to your exception message. As a rule of thumb, if you don't need your own exception class hierarchy, you should just extend `HttpStatusExceptionSupport` to gain this additional info for free.
 
-# Invocation Aware Exceptions
+# Invocation-aware Exceptions
 
 This functionality can be used if you need access to the HTTP API method invocation information in the exceptions.
 
@@ -102,3 +102,7 @@ If your exceptions implement `InvocationAware`, rescu will populate them with th
 
 If your exceptions don't implement `InvocationAware`, you can set the `rescu.http.wrapUnexpectedExceptions` property in `rescu.properties` to `true` and your exceptions will
 be wrapped in an exception that will carry the `RestInvocation` instance.
+
+# Response-aware Exceptions
+
+If your exceptions implement `HttpResponseAware`, rescu will populate them with response header information.
